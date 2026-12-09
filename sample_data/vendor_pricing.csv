@@ -1,0 +1,6 @@
+vendor,category,tier,monthly_cost_usd,included_quota,notes
+Google Gemini API,llm,Flash Pay-As-You-Go,15.0,Up to ~40k agent calls,Low-latency reasoning and structured JSON
+Google Cloud Run,compute,Starter Serverless,18.0,2M requests / 180k vCPU-sec,Auto-scales Streamlit or API container
+Firebase Firestore,database,Blaze Free+Starter,5.0,50k reads / 20k writes daily,Mission history and state persistence
+GitHub Actions,devops,Free Team,0.0,2000 CI minutes/month,Automated pytest checks on push
+SendGrid,outreach,Essentials,19.95,50k emails/month,Requires human approval before external sends

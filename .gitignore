@@ -1,0 +1,18 @@
+# Environments & secrets
+.env
+.venv/
+venv/
+*firebase*.json
+*serviceAccount*.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated runtime files & local storage fallback
+outputs/*.pdf
+outputs/*.csv
+outputs/*.json
+outputs/*.md
+sample_data/local_missions.json

@@ -1,0 +1,64 @@
+[
+  {
+    "topic_id": "campus_study_ai",
+    "category": "market_research",
+    "title": "Campus AI Study Tool Adoption Benchmarks (Synthetic 2026)",
+    "source": "sample_data/benchmarks.json#campus_study_ai",
+    "summary": "Synthetic university student survey (n=400) evaluating AI study assistant demand.",
+    "metrics": {
+      "weekly_active_study_hours_avg": 11.4,
+      "top_pain_point_exam_prep_pct": 68,
+      "top_pain_point_schedule_overload_pct": 54,
+      "willingness_to_pay_freemium_usd_month": 6.5,
+      "organic_referral_rate_pct": 24,
+      "beta_to_paid_conversion_pct": 8.5
+    },
+    "notes": "Students favor calendar-synced revision plans and verified citation summaries over generic chat."
+  },
+  {
+    "topic_id": "saas_mvp_launch",
+    "category": "go_to_market",
+    "title": "Early-Stage SaaS MVP Launch Benchmarks (Synthetic 2026)",
+    "source": "sample_data/benchmarks.json#saas_mvp_launch",
+    "summary": "Synthetic benchmark across 50 micro-SaaS MVPs launched within 4 weeks.",
+    "metrics": {
+      "median_mvp_build_days": 21,
+      "recommended_infra_budget_pct": 25,
+      "recommended_marketing_budget_pct": 35,
+      "recommended_tooling_contingency_pct": 40,
+      "community_launch_cac_usd": 14.0,
+      "paid_ads_cac_usd": 42.0,
+      "target_activation_rate_pct": 38.0
+    },
+    "notes": "Community/campus ambassador launches achieve ~3x lower CAC than paid social ads during initial beta."
+  },
+  {
+    "topic_id": "cloud_ai_architecture",
+    "category": "infrastructure",
+    "title": "Lightweight Cloud & Gemini API Deployment Profile (Synthetic 2026)",
+    "source": "sample_data/benchmarks.json#cloud_ai_architecture",
+    "summary": "Reference cost and latency metrics for serverless Python + Gemini Flash MVP deployments.",
+    "metrics": {
+      "gemini_flash_cost_per_1k_requests_usd": 0.35,
+      "cloud_run_small_monthly_usd": 18.0,
+      "firestore_starter_monthly_usd": 5.0,
+      "median_agent_latency_sec": 2.4,
+      "recommended_max_retries": 2
+    },
+    "notes": "Combining deterministic Python tools with Gemini Flash keeps inference cost predictable and reduces hallucination risk."
+  },
+  {
+    "topic_id": "hackathon_execution",
+    "category": "operations",
+    "title": "Rapid Prototype & Risk Control Guidelines (Synthetic 2026)",
+    "source": "sample_data/benchmarks.json#hackathon_execution",
+    "summary": "Operational guardrails for autonomous multi-agent workflows.",
+    "metrics": {
+      "max_autonomous_steps": 15,
+      "max_task_retries": 2,
+      "approval_gate_reduction_in_errors_pct": 72,
+      "verification_pass_threshold_score": 70
+    },
+    "notes": "Human approval gates on external actions and deterministic evaluators prevent runaway loops."
+  }
+]
