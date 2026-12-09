@@ -602,10 +602,25 @@ def _render_verification_page(mission: MissionRecord | None, settings: Settings)
     else:
         for rec in failed_tasks:
             st.error(f"**{rec.spec.task_id} ({rec.spec.title})** — {rec.error or 'Verification failed.'}")
-            if rec.status == TaskStatus.FAILED and mission.replan_count < 1:
-                if st.button(
+            if rec.status == TaskStatus.FAILED:
+                f1, f2 = st.columns(2)
+                if f1.button(
+                    f"Retry Failed Task ({rec.spec.task_id})",
+                    type="primary",
+                    key=f"manual_retry_{mission.mission_id}_{rec.spec.task_id}",
+                    use_container_width=True,
+                ):
+                    orch = _make_orchestrator(settings, auto_replan=False)
+                    updated = orch.retry_failed_task(mission, rec.spec.task_id)
+                    with st.spinner(f"Retrying {rec.spec.task_id}..."):
+                        updated = orch.run_until_pause(updated)
+                    st.session_state["active_mission"] = updated
+                    st.rerun()
+
+                if mission.replan_count < 1 and f2.button(
                     f"Replan Remaining Work from {rec.spec.task_id}",
                     key=f"replan_{mission.mission_id}_{rec.spec.task_id}",
+                    use_container_width=True,
                 ):
                     orch = _make_orchestrator(settings, auto_replan=False)
                     if orch.replan_failed_task(mission, rec.spec.task_id):

@@ -100,9 +100,10 @@ class FirestoreMissionStore:
 
     def __init__(
         self,
-        credentials_path: str,
+        credentials_path: str = "",
         collection_name: str = "orbit_missions",
         project_id: str = "",
+        credentials_dict: dict[str, Any] | None = None,
         fallback_store: LocalJsonMissionStore | None = None,
         client_override: Any = None,
     ) -> None:
@@ -118,7 +119,8 @@ class FirestoreMissionStore:
         from firebase_admin import credentials, firestore
 
         if not firebase_admin._apps:
-            cred = credentials.Certificate(credentials_path)
+            cert_source: Any = credentials_dict if credentials_dict is not None else credentials_path
+            cred = credentials.Certificate(cert_source)
             options = {"projectId": project_id} if project_id else None
             firebase_admin.initialize_app(cred, options=options)
         self._client = firestore.client()
@@ -179,8 +181,23 @@ def get_mission_store(
     """Return FirestoreMissionStore if configured and healthy, else LocalJsonMissionStore."""
     cfg = settings or get_settings()
     fallback = LocalJsonMissionStore(file_path=local_path)
-    cred_path = cfg.firebase_credentials_path
 
+    if cfg.firebase_service_account_json:
+        try:
+            cred_dict = json.loads(cfg.firebase_service_account_json)
+            return FirestoreMissionStore(
+                credentials_dict=cred_dict,
+                collection_name=cfg.firebase_collection,
+                project_id=cfg.firebase_project_id,
+                fallback_store=fallback,
+            )
+        except Exception as exc:
+            fallback.last_error = (
+                f"Firestore unavailable ({type(exc).__name__}); running with Local JSON."
+            )
+            return fallback
+
+    cred_path = cfg.firebase_credentials_path
     if cred_path:
         resolved = Path(cred_path)
         if resolved.is_file():

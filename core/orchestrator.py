@@ -130,6 +130,26 @@ class MissionOrchestrator:
         self.store.save_mission(mission)
         return mission
 
+    def retry_failed_task(self, mission: MissionRecord, task_id: str) -> MissionRecord:
+        """Reset a failed task for a fresh manual retry without discarding completed work."""
+        rec = mission.tasks.get(task_id)
+        if rec is None:
+            raise KeyError(f"Unknown task_id '{task_id}'.")
+        rec.status = TaskStatus.READY
+        rec.attempts = 0
+        rec.error = None
+        refresh_task_states(mission)
+        mission.status = compute_overall_mission_status(mission)
+        _log(
+            mission,
+            f"User queued manual retry for failed task '{task_id}'.",
+            level="info",
+            task_id=task_id,
+            event_type="task_retry",
+        )
+        self.store.save_mission(mission)
+        return mission
+
     def replan_failed_task(self, mission: MissionRecord, failed_task_id: str) -> bool:
         """Re-invoke Planner Agent once to recover from a failed task without infinite loops."""
         if mission.replan_count >= self.max_replans:
@@ -461,6 +481,9 @@ class MissionOrchestrator:
             if not progressed:
                 break
             steps += 1
+            # Gentle pacing on live API runs to stay within Gemini Free Tier 15 RPM
+            if self.runner_factory is None:
+                time.sleep(1.5)
 
         if steps >= self.settings.max_steps and mission.status in ("in_progress", "running"):
             _log(

@@ -15,4 +15,5 @@ outputs/*.pdf
 outputs/*.csv
 outputs/*.json
 outputs/*.md
+outputs/*.txt
 sample_data/local_missions.json

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 import time
 from typing import Any, TypeVar
 from uuid import uuid4
@@ -104,12 +105,32 @@ def _strip_markdown_fences(raw_text: str) -> str:
     return text
 
 
+_RETRY_DELAY_RE = re.compile(
+    r"(?:retry in|retryDelay['\"]?\s*[:=]\s*['\"]?)(\d+(?:\.\d+)?)s",
+    re.IGNORECASE,
+)
+
+
 def _is_transient_api_error(exc: Exception) -> bool:
     msg = str(exc).upper()
     return any(
         token in msg
         for token in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "HIGH DEMAND", "OVERLOADED")
     )
+
+
+def _compute_backoff_seconds(exc: Exception, attempt: int) -> float:
+    """Respect Gemini 429 retryDelay hints (capped at 65s) or use exponential backoff."""
+    match = _RETRY_DELAY_RE.search(str(exc))
+    if match:
+        try:
+            hinted = float(match.group(1))
+            return min(max(hinted + 1.5, 5.0), 65.0)
+        except ValueError:
+            pass
+    if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc).upper():
+        return min(20.0 * (attempt + 1), 65.0)
+    return 2.0 * (attempt + 1)
 
 
 def run_adk_agent(
@@ -173,7 +194,7 @@ def run_adk_agent(
         except Exception as exc:
             last_exc = exc
             if attempt < transient_retries and _is_transient_api_error(exc):
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_compute_backoff_seconds(exc, attempt))
                 continue
             raise AgentExecutionError(
                 f"ADK agent '{agent.name}' execution failed: {exc}"

@@ -170,6 +170,14 @@ def test_plan_mission_rejects_cyclic_output_from_model() -> None:
         )
 
 
+def test_compute_backoff_seconds_parses_429_retry_delay() -> None:
+    from core.execution_engine import _compute_backoff_seconds
+
+    exc_msg = "429 RESOURCE_EXHAUSTED ... Please retry in 54.161633852s. 'retryDelay': '54s'"
+    delay = _compute_backoff_seconds(RuntimeError(exc_msg), attempt=0)
+    assert 55.0 <= delay <= 56.0
+
+
 @pytest.mark.skipif(
     not get_settings().google_api_key,
     reason="GOOGLE_API_KEY not configured for live Gemini ADK integration test.",
